@@ -1,7 +1,10 @@
 ﻿<?php
-// config.php - adjust if your MySQL credentials differ
+// config.php
+
 return [
-  "dsn" => "mysql:host=127.0.0.1;dbname=cars_blog;charset=utf8mb4",
-  "user" => "root",
-  "pass" => ""
+    "dsn" => "mysql:host=127.0.0.1;dbname=mydb;charset=utf8mb4",
+    "user" => "root",
+    "pass" => "",        // if you have password, fill it
+    "admin_code" => "REPLACE_WITH_STRONG_SECRET"  // change this
 ];
+

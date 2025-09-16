@@ -1,5 +1,5 @@
 ﻿<?php
-// db.php - include to get $pdo
+// db.php
 $config = require __DIR__ . "/config.php";
 
 try {

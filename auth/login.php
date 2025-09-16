@@ -1,34 +1,62 @@
 ﻿<?php
+require __DIR__ . "/../db.php"; // DB connection
 
-// auth/login.php
-session_start();
+$errors = [];
+
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $email = trim($_POST["email"] ?? "");
     $password = $_POST["password"] ?? "";
-    require __DIR__ . "/../db.php";
-    $stmt = $pdo->prepare("SELECT * FROM users WHERE email = :e LIMIT 1");
-    $stmt->execute([":e"=>$email]);
-    $user = $stmt->fetch();
-    if ($user && password_verify($password, $user["password"])) {
-        $_SESSION["username"] = $user["username"];
-        $_SESSION["role"] = $user["role"];
-        header("Location: ../index.php?page=home");
-        exit;
+
+    if ($email === "" || $password === "") {
+        $errors[] = "Email and password required.";
     } else {
-        $error = "Invalid email or password.";
+        $stmt = $pdo->prepare("SELECT * FROM users WHERE email = ?");
+        $stmt->execute([$email]);
+        $user = $stmt->fetch();
+
+        if ($user && password_verify($password, $user["password"])) {
+            // Save user in session
+            $_SESSION["user_id"] = $user["id"];
+            $_SESSION["username"] = $user["username"];
+            $_SESSION["role"] = $user["role"];
+
+            // Redirect to home
+            header("Location: ../index.php?page=home");
+            exit;
+        } else {
+            $errors[] = "Invalid email or password.";
+        }
     }
 }
 ?>
-<div class="card" style="max-width:520px;margin:18px auto">
+
+<div class="card">
   <h2>Login</h2>
-  <?php if(!empty($error)) echo '<div style="color:#b00020">'.htmlspecialchars($error).'</div>'; ?>
-  <form method="POST" action="../index.php?page=login">
-    <label>Email</label><br>
-    <input name="email" type="email" required style="width:100%;padding:8px;margin:8px 0"><br>
-    <label>Password</label><br>
-    <input name="password" type="password" required style="width:100%;padding:8px;margin:8px 0"><br>
-    <button type="submit" style="padding:10px 16px;background:linear-gradient(90deg,#ff4e50,#1fddff);color:#fff;border:0;border-radius:8px">Login</button>
+
+  <?php if ($errors): ?>
+  <div class="alert error">
+    <?php foreach ($errors as $err): ?>
+      <p><?= htmlspecialchars($err) ?></p>
+    <?php endforeach; ?>
+  </div>
+  <?php endif; ?>
+
+  <?php if (!empty($_GET["registered"])): ?>
+  <div class="alert success">
+    ✅ Registration successful! Please log in.
+  </div>
+  <?php endif; ?>
+
+  <form method="post" class="form">
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" name="email" required>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" name="password" required>
+    </div>
+    <button type="submit" class="btn">Login</button>
   </form>
-  <p style="margin-top:10px">No account? <a href="../index.php?page=register">Register</a></p>
 </div>
-</div>
+
