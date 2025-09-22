@@ -5,14 +5,15 @@ $pdo = new PDO($config["dsn"], $config["user"], $config["pass"]);
 $error = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $username = trim($_POST["username"]);
+    $email = trim($_POST["email"]);
     $password = $_POST["password"];
 
-    $stmt = $pdo->prepare("SELECT * FROM users WHERE username=? AND role='admin' LIMIT 1");
-    $stmt->execute([$username]);
+    $stmt = $pdo->prepare("SELECT * FROM users WHERE email=? AND role='admin' LIMIT 1");
+    $stmt->execute([$email]);
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if ($user && password_verify($password, $user["password"])) {
+        session_start();
         $_SESSION["username"] = $user["username"];
         $_SESSION["role"] = $user["role"];
         header("Location: index.php?page=admin_dashboard");
@@ -26,10 +27,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   <h2>Admin Login</h2>
   <?php if ($error): ?><p><?= htmlspecialchars($error) ?></p><?php endif; ?>
   <form method="post">
-    <label>Username</label>
-    <input type="text" name="username" required>
+    <label>Email</label>
+    <input type="email" name="email" required>
     <label>Password</label>
     <input type="password" name="password" required>
     <button type="submit">Login</button>
   </form>
 </div>
+

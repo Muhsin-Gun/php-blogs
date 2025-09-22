@@ -5,12 +5,13 @@ $pdo = new PDO($config["dsn"], $config["user"], $config["pass"]);
 $message = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $email = trim($_POST["email"]);
     $username = trim($_POST["username"]);
     $password = password_hash($_POST["password"], PASSWORD_BCRYPT);
 
-    $stmt = $pdo->prepare("INSERT INTO users (username, password, role) VALUES (?, ?, 'admin')");
+    $stmt = $pdo->prepare("INSERT INTO users (email, username, password, role) VALUES (?, ?, ?, 'admin')");
     try {
-        $stmt->execute([$username, $password]);
+        $stmt->execute([$email, $username, $password]);
         $message = "✅ Admin registered successfully!";
     } catch (Exception $e) {
         $message = "❌ Error: " . $e->getMessage();
@@ -21,6 +22,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   <h2>Admin Register</h2>
   <?php if ($message): ?><p><?= htmlspecialchars($message) ?></p><?php endif; ?>
   <form method="post">
+    <label>Email</label>
+    <input type="email" name="email" required>
     <label>Username</label>
     <input type="text" name="username" required>
     <label>Password</label>
@@ -28,4 +31,3 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <button type="submit">Register</button>
   </form>
 </div>
-
